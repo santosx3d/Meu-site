@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Surpresa</title>
+
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Segoe UI', sans-serif;
+
+    background: radial-gradient(circle at center, #3a0d2e 0%, #1a0015 70%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+
+  body::before {
+    content: "";
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    background: rgba(255, 105, 180, 0.2);
+    filter: blur(120px);
+    border-radius: 50%;
+    z-index: 0;
+  }
+
+  #box {
+    position: absolute;
+    padding: 20px 40px;
+    color: #ffd6e7;
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 1;
+
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 182, 193, 0.4);
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+
+    box-shadow: 0 0 20px rgba(255, 105, 180, 0.2);
+    transition: 0.2s;
+  }
+
+  #box:hover {
+    transform: scale(1.05);
+  }
+
+  #counter {
+    position: absolute;
+    bottom: 80px;
+    color: #ffb6c1;
+    font-size: 14px;
+    z-index: 1;
+  }
+
+  #openBtn {
+    display: none;
+    position: absolute;
+    padding: 15px 30px;
+    color: #ffd6e7;
+    font-size: 18px;
+    cursor: pointer;
+    z-index: 1;
+
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 182, 193, 0.4);
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+
+    box-shadow: 0 0 20px rgba(255, 105, 180, 0.2);
+  }
+
+  #message {
+    display: none;
+    position: absolute;
+    padding: 40px;
+    text-align: center;
+    color: #ffd6e7;
+    z-index: 1;
+
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 182, 193, 0.4);
+    border-radius: 20px;
+    backdrop-filter: blur(15px);
+
+    box-shadow: 0 0 30px rgba(255, 105, 180, 0.3);
+  }
+
+  /* 🐱 BICHINHO */
+  #pet {
+    position: fixed;
+    left: -100px;
+    bottom: 60px;
+    width: 80px;
+    height: 80px;
+    z-index: 2;
+    transition: 0.5s;
+  }
+
+  #pet.show {
+    left: 20px;
+  }
+
+  #pet.walking {
+    transition: 1s linear;
+  }
+
+  .face {
+    width: 80px;
+    height: 80px;
+    background: #ffd6e7;
+    border-radius: 50%;
+    position: relative;
+    box-shadow: 0 0 15px rgba(255,105,180,0.3);
+  }
+
+  .ear {
+    width: 20px;
+    height: 20px;
+    background: #ffc0cb;
+    position: absolute;
+    top: -10px;
+    border-radius: 50%;
+  }
+
+  .ear.left { left: 10px; }
+  .ear.right { right: 10px; }
+
+  .eye {
+    width: 10px;
+    height: 10px;
+    background: #3a0d2e;
+    border-radius: 50%;
+    position: absolute;
+    top: 30px;
+  }
+
+  .eye.left { left: 20px; }
+  .eye.right { right: 20px; }
+
+  .mouth {
+    width: 20px;
+    height: 10px;
+    border-bottom: 3px solid #3a0d2e;
+    border-radius: 50%;
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  #speech {
+    position: absolute;
+    bottom: 90px;
+    left: 0;
+    background: white;
+    color: black;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    display: none;
+  }
+
+  @keyframes blink {
+    0%, 90%, 100% { height: 10px; }
+    95% { height: 2px; }
+  }
+
+  .eye {
+    animation: blink 3s infinite;
+  }
+
+  #pet.happy .mouth {
+    border-bottom: none;
+    border-top: 3px solid #3a0d2e;
+  }
+
+  #pet.sleep .eye {
+    height: 2px;
+  }
+</style>
+</head>
+
+<body>
+
+<div id="box">clique aqui</div>
+<div id="counter">💗 cliques: 0 / 10</div>
+<button id="openBtn">abra 💌</button>
+
+<div id="message">
+  <h2>💖</h2>
+  <p>Não fique desanimada com momentos difíceis, estou aqui para apoiar voce meu amor...</p>
+  <p>e eu sempre vou fazer isso, por que para eu estar feliz, basta ver voce feliz ✨</p>
+</div>
+
+<div id="pet">
+  <div class="ear left"></div>
+  <div class="ear right"></div>
+  <div class="face">
+    <div class="eye left"></div>
+    <div class="eye right"></div>
+    <div class="mouth"></div>
+  </div>
+  <div id="speech">clica nele 👀</div>
+</div>
+
+<script>
+  const box = document.getElementById("box");
+  const counter = document.getElementById("counter");
+  const openBtn = document.getElementById("openBtn");
+  const message = document.getElementById("message");
+  const pet = document.getElementById("pet");
+  const speech = document.getElementById("speech");
+
+  let clicks = 0;
+  let idleTime = 0;
+
+  function moveBox() {
+    const maxX = window.innerWidth - box.offsetWidth;
+    const maxY = window.innerHeight - box.offsetHeight;
+
+    box.style.left = Math.random() * maxX + "px";
+    box.style.top = Math.random() * maxY + "px";
+  }
+
+  setTimeout(() => pet.classList.add("show"), 800);
+
+  function updateEyes() {
+    const rect = box.getBoundingClientRect();
+    const petRect = pet.getBoundingClientRect();
+
+    const dx = rect.left - petRect.left;
+    const dy = rect.top - petRect.top;
+
+    const angle = Math.atan2(dy, dx);
+
+    const x = Math.cos(angle) * 3;
+    const y = Math.sin(angle) * 3;
+
+    document.querySelectorAll(".eye").forEach(e => {
+      e.style.transform = `translate(${x}px, ${y}px)`;
+    });
+  }
+
+  setInterval(updateEyes, 100);
+
+  function say(text) {
+    speech.innerText = text;
+    speech.style.display = "block";
+
+    setTimeout(() => {
+      speech.style.display = "none";
+    }, 1500);
+  }
+
+  function walkToBox() {
+    const rect = box.getBoundingClientRect();
+    pet.classList.add("walking");
+    pet.style.left = rect.left - 40 + "px";
+
+    setTimeout(() => pet.classList.remove("walking"), 1000);
+  }
+
+  setInterval(() => {
+    idleTime++;
+
+    if (idleTime === 3) say("clica nele 😠");
+    if (idleTime === 6) {
+      pet.classList.add("sleep");
+      say("zzZ...");
+    }
+
+  }, 2000);
+
+  box.addEventListener("click", () => {
+    idleTime = 0;
+    pet.classList.remove("sleep");
+
+    clicks++;
+    counter.innerText = "💗 cliques: " + clicks + " / 10";
+
+    pet.classList.add("happy");
+    say("boa 😆");
+
+    setTimeout(() => pet.classList.remove("happy"), 400);
+
+    if (Math.random() < 0.4) walkToBox();
+
+    if (clicks >= 10) {
+      box.style.display = "none";
+      counter.style.display = "none";
+      openBtn.style.display = "block";
+      return;
+    }
+
+    moveBox();
+  });
+
+  openBtn.addEventListener("click", () => {
+    openBtn.style.display = "none";
+    message.style.display = "block";
+    pet.classList.add("happy");
+    say("sabia 😏💖");
+  });
+
+  moveBox();
+</script>
+
+</body>
+</html>
